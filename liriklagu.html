@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hurts So Good - Video Sync</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #bg-video {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: 1; /* Di paling belakang */
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            filter: blur(2px) brightness(0.9);
+            opacity: 1; /* Kita buat langsung muncul saja */
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Pastikan ini transparan (rgba), 0.3 artinya cuma 30% gelap */
+            background: rgba(0, 0, 0, 0.3); 
+            z-index: -1; /* Di atas video, tapi di bawah teks */
+        }
+
+        #text {
+            font-size: clamp(1.8rem, 7vw, 4.5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            text-align: center;
+            width: 85%;
+            filter: blur(40px);
+            opacity: 0;
+            transform: scale(0.85);
+            transition: filter 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                        opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                        transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: filter, opacity, transform;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        #text.active {
+            filter: blur(0px);
+            opacity: 1;
+            transform: scale(1);
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            opacity: 0.1;
+            transition: 0.3s;
+            z-index: 10;
+        }
+
+        .controls:hover { opacity: 1; }
+        audio { filter: invert(1); width: 250px; }
+    </style>
+</head>
+<body>
+
+    <video muted loop playsinline id="bg-video">
+        <source src="bg1.mp4" type="video/mp4">
+    </video>
+
+    <div class="overlay"></div>
+
+    <div id="text">KLIK PLAY UNTUK MEMULAI</div>
+
+    <div class="controls">
+        <audio id="music-player" controls>
+            <source src="day2.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        const audio = document.getElementById('music-player');
+        const video = document.getElementById('bg-video');
+        const textElement = document.getElementById('text');
+
+        const lyrics = [
+            { time: 0, text: "..." },
+            { time: 2.5, text: "When it hurts" },
+            { time: 4.2, text: "But it hurts so good" },
+            { time: 7.0, text: "Do you take it?" },
+            { time: 9.3, text: "Do you break it off?" },
+            { time: 12.2, text: "When it hurts" },
+            { time: 13.8, text: "But it hurts so good" },
+            { time: 16.5, text: "Can you say it?" },
+            { time: 18.8, text: "Can you say it?" },
+            { time: 21.2, text: "Your love is like..." },
+            { time: 23.2, text: "HEY, NA-NA-NA, NA-NA" }
+        ];
+
+        let lastIndex = -1;
+
+        function sync() {
+            const now = audio.currentTime;
+            let index = -1;
+
+            for (let i = 0; i < lyrics.length; i++) {
+                if (now >= lyrics[i].time) {
+                    index = i;
+                }
+            }
+
+            if (index !== -1 && index !== lastIndex) {
+                lastIndex = index;
+                textElement.classList.remove('active');
+                
+                setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        textElement.innerText = lyrics[index].text;
+                        void textElement.offsetWidth; 
+                        textElement.classList.add('active');
+                    });
+                }, 300); 
+            }
+            
+            if (!audio.paused) {
+                requestAnimationFrame(sync);
+            }
+        }
+
+        audio.addEventListener('play', () => {
+            video.play();
+            requestAnimationFrame(sync);
+        });
+
+        audio.addEventListener('pause', () => {
+            video.pause();
+        });
+    </script>
+</body>
+</html>
